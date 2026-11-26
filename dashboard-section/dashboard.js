@@ -53,7 +53,6 @@ async function updateTaskStatus(newStatus, task) {
         if (!response.ok || !StatusResult.success) {
             throw new Error(StatusResult.message || "Failed to update task status.");
         }
-        console.log(StatusResult);
 
     } catch (error) {
         console.error('Failed to update task status:', error);

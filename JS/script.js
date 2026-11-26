@@ -26,7 +26,6 @@ if (registrationFormEl) {
     const password = document.getElementById("password").value;
 
     const formData = { signUpUsername, name, email, password };
-    console.log(formData);
 
     try {
       const response = await fetch("http://localhost:3000/users/register/", {
@@ -67,7 +66,6 @@ if (signInFormEl) {
     const userPaswordVal = document.getElementById('userPasword').value;
 
     const formData = { signInUsernameVal, userPaswordVal };
-    console.log(formData);
 
     try {
       const response = await fetch("http://localhost:3000/users/login/", {
@@ -79,7 +77,7 @@ if (signInFormEl) {
       });
 
       const responseResult = await response.json();
-      console.log(responseResult);
+
 
       if(responseResult.success){
         console.log(responseResult.message);

@@ -174,8 +174,7 @@ app.get('/tasks/:userId/', async (req, res) => {
 app.put("/tasks/:id", async(req, res) => {
     const { id } = req.params;
     const { status } = req.body;
-    console.log(id);
-    console.log(status);
+
 
     try {
         const updateQuery = `UPDATE tasks SET status = ? WHERE id = ?;`;

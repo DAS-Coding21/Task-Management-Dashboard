@@ -6,6 +6,7 @@ const cors = require('cors');
 // import the database initialization function and route handlers for tasks and users
 const initializeDatabase = require("./config/database");
 const tasksRoute = require('./routes/tasksRoute');
+const userRoute = require('./routes/userRoute');
 
 
 // Middleware

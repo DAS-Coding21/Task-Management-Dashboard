@@ -15,18 +15,21 @@ addBtnEl.addEventListener("click", async () => {
     };
 
     try {
-        const response = await fetch("http://localhost:3000/tasks/", {
+        const response = await fetch("http://localhost:3000/api/tasks/", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify(taskList)
+            body: JSON.stringify({ id: userId, title: taskTitle })
         });
         const taskResponse = await response.json();
 
-        if (taskResponse.success) {
+        if (response.ok && taskResponse.success) {
             console.log(taskResponse.message);
             console.log(taskResponse.task);
+            await fetchUserTasks(userId);
+        } else {
+            throw new Error(taskResponse.message || "Failed to create task.");
         }
     } catch (error) {
         alert("An error occurred: " + error.message);
@@ -37,7 +40,7 @@ addBtnEl.addEventListener("click", async () => {
 async function updateTaskStatus(newStatus, task) {
     try {
         const response = await fetch(
-            `http://localhost:3000/tasks/${task.id}`,
+            `http://localhost:3000/api/tasks/${task.id}`,
             {
                 method: "PUT",
                 headers: {
@@ -62,7 +65,7 @@ async function updateTaskStatus(newStatus, task) {
 async function deleteTask(task) {
     try {
         const response = await fetch(
-            `http://localhost:3000/tasks/${task.id}`,
+            `http://localhost:3000/api/tasks/${task.id}`,
             {
                 method: "DELETE"
             }
@@ -176,9 +179,9 @@ function renderTasksStatus(tasks) {
 async function fetchUserTasks(userId) {
     try {
         // Knocking on the server's door: GET http://localhost:3000/api/tasks/2
-        const response = await fetch(`http://localhost:3000/tasks/${userId}`);
+        const response = await fetch(`http://localhost:3000/api/tasks/${userId}`);
         const data = await response.json();
-        if (data.success) {
+        if (response.ok && data.success) {
             renderTaskList(data.tasks); // Send data to be drawn on screen
             renderTasksStatus(data.tasks); //Send data to count the task based on their status
         }
@@ -190,11 +193,23 @@ async function fetchUserTasks(userId) {
 // 1. Run automatically when the dashboard page loads
 document.addEventListener('DOMContentLoaded', function () {
     const userDetails = localStorage.getItem("userLoginData");
-    const parseUserDetails = JSON.parse(userDetails);
+    let parseUserDetails;
+    try {
+        parseUserDetails = userDetails ? JSON.parse(userDetails) : null;
+    } catch (error) {
+        parseUserDetails = null;
+    }
 
-    const userId = parseUserDetails[0].userId;
+    const userId = parseUserDetails?.[0]?.userId;
+    const userName = parseUserDetails?.[0]?.userName;
+
+    // Security check: If no userId is found in localStorage, kick them back to login
+    if (!userId) {
+        window.location.href = '../frontend/index.html';
+        return;
+    }
+
     console.log(userId);
-    const userName = parseUserDetails[0].userName;
     console.log(userName);
 
     // Display user's name in the greeting header if available
@@ -202,11 +217,6 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('username').textContent = `${userName}`;
     }
 
-    // Security check: If no userId is found in localStorage, kick them back to login
-    if (!userId) {
-        window.location.href = 'index.html'; // Change to your login page file name if different
-        return;
-    }
 
     // Fetch and display this user's tasks from the backend database
     fetchUserTasks(userId);

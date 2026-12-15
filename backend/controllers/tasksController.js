@@ -1,6 +1,4 @@
 // This file contains the controller functions for handling task-related operations.
-const { json } = require("express"); 
-
 // Get All Tasks for a User
 const getAllTasks = async (req, res) => {
     const userId = req.params.userId;
@@ -11,15 +9,13 @@ const getAllTasks = async (req, res) => {
             [userId]
         )
 
-        if (!getAllTaskQuery) {
-            return res.status(404).json({
-                message: 'Tasks not found'
-            });
-        }
-
-        res.json(getAllTaskQuery);
+        res.json({
+            success: true,
+            tasks: getAllTaskQuery
+        });
     } catch (error) {
         res.status(500).json({
+            success: false,
             message: 'Error retrieving Tasks',
             error: error.message
         });
@@ -28,29 +24,39 @@ const getAllTasks = async (req, res) => {
 
 // Create a New Task
 const createTask = async (req, res) => {
-    const taskDetails = req.body;
+    const userId = req.body.id ?? req.body.userId;
+    const title = req.body.title ?? req.body.taskTitle;
+
+    if (!userId || !title || !title.trim()) {
+        return res.status(400).json({
+            success: false,
+            message: 'User ID and task title are required.'
+        });
+    }
 
     try { // Insert a new task into the database with the provided user ID and title, setting the status to 'pending'
         const taskResult = await req.db.run(
             `INSERT INTO tasks (user_id, title, status)
         VALUES (?, ?, 'pending')`,
-            [taskDetails.id, taskDetails.title]
+            [userId, title.trim()]
         );
 
         // Check if the task was successfully created by verifying the number of changes made in the database
         if (taskResult.changes === 0) {
-            res.status(404).json({
+            return res.status(404).json({
+                success: false,
                 message: "Please try again"
             });
-        };
+        }
 
         res.status(201).json({
+            success: true,
             message: "Task created successfully",
-            userId: taskDetails.id,
-            taskTitle: taskDetails.title
+            task: { id: taskResult.lastID, user_id: userId, title: title.trim(), status: 'pending' }
         });
     } catch (error) {
         res.status(500).json({
+            success: false,
             message: 'Error creating Task',
             error: error.message
         });
@@ -62,6 +68,13 @@ const updateTaskStatus = async (req, res) => {
     const userId = req.params.userId;
     const { status } = req.body;
 
+    if (!['pending', 'completed'].includes(status)) {
+        return res.status(400).json({
+            success: false,
+            message: 'Status must be pending or completed.'
+        });
+    }
+
     try { // Update the status of a task in the database based on the provided user ID and new status
         const updateTaskStatusQuery = await req.db.run(
             `UPDATE tasks SET status = ? WHERE id = ?`,
@@ -69,16 +82,19 @@ const updateTaskStatus = async (req, res) => {
         );
 
         if (updateTaskStatusQuery.changes === 0) {
-            res.status(404).json({
+            return res.status(404).json({
+                success: false,
                 message: "Please try again"
             });
-        };
+        }
 
         res.status(200).json({
+            success: true,
             message: "Task status updated successfully",
         });
     } catch (error) {
         res.status(500).json({
+            success: false,
             message: "Error updating task status",
             error: error.message
         })
@@ -96,16 +112,19 @@ const deleteTask = async (req, res) => {
         );
 
         if (deleteTaskQuery.changes === 0) {
-            res.status(404).json({
+            return res.status(404).json({
+                success: false,
                 message: "Please try again"
             });
-        };
+        }
 
         res.status(201).json({
+            success: true,
             message: "Task deleted successfully",
         });
     } catch (error) {
         res.status(500).json({
+            success: false,
             message: "Error deleting Task",
             error: error.message
         })

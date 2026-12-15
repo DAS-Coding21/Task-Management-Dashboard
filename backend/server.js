@@ -1,4 +1,5 @@
 const express = require('express');
+require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 
 const app = express();
 const cors = require('cors');
@@ -27,6 +28,8 @@ const initializeDBAndServer = async (req, res) => {
         // Use the route handlers
         app.use('/api/tasks', tasksRoute);
         app.use('/api/users', userRoute);
+        app.use('/tasks', tasksRoute);
+        app.use('/users', userRoute);
 
         // Start the server and listen on port 3000
         app.listen(3000, () => {

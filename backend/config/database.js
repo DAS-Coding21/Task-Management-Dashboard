@@ -23,7 +23,16 @@ const initializeDatabase = async () => {
                 password TEXT NOT NULL
             );
         `);
-        console.log('✅ Database connected and "users" table ready.');
+        await db.exec(`
+            CREATE TABLE IF NOT EXISTS tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+        `);
+        console.log('✅ Database connected and tables are ready.');
         return db;
 
     } catch (error) {

@@ -28,7 +28,7 @@ if (registrationFormEl) {
     const formData = { signUpUsername, name, email, password };
 
     try {
-      const response = await fetch("http://localhost:3000/users/register/", {
+      const response = await fetch("http://localhost:3000/api/users/register/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -38,9 +38,9 @@ if (registrationFormEl) {
 
       const responseResult = await response.json();
 
-      if (responseResult.success) {
+      if (response.ok && responseResult.success) {
         console.log(responseResult.message);
-        alert('User resgister successfully');
+        alert('User registered successfully');
       }
       else {
         console.log(responseResult.message);
@@ -68,7 +68,7 @@ if (signInFormEl) {
     const formData = { signInUsernameVal, userPaswordVal };
 
     try {
-      const response = await fetch("http://localhost:3000/users/login/", {
+      const response = await fetch("http://localhost:3000/api/users/login/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -79,7 +79,7 @@ if (signInFormEl) {
       const responseResult = await response.json();
 
 
-      if(responseResult.success){
+      if(response.ok && responseResult.success){
         console.log(responseResult.message);
 
         let userLogin = {
@@ -91,7 +91,7 @@ if (signInFormEl) {
 
         localStorage.setItem("userLoginData", JSON.stringify(loginList));
 
-        window.location.href = 'dashboard-section/dashboard.html';
+        window.location.href = '../dashboard-section/dashboard.html';
 
         alert(responseResult.message);
       }

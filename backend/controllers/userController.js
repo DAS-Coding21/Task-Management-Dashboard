@@ -3,6 +3,9 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
+const jwtSecret = process.env.JWT_SECRET || 'development-secret';
+const jwtExpiresIn = process.env.JWT_EXPIRES_IN || '1d';
+
 // Sign Up Endpoint
 const signUp = async (req, res) => {
     const { signUpUsername, name, email, password } = req.body;
@@ -43,16 +46,19 @@ const signUp = async (req, res) => {
             );
 
             res.status(201).json({
+                success: true,
                 message: 'User registered successfully!',
                 user: { id: createUserQuery.lastID, signUpUsername, name, email }
             });
         } else {
             res.status(400).json({
+                success: false,
                 message: 'User with this email already exists.'
             });
         }
     } catch (error) {
         res.status(500).json({
+            success: false,
             message: 'Server error. Please try again.',
             error: error.message
         });
@@ -77,19 +83,20 @@ const signIn = async (req, res) => {
 
         if (userSignInQuery === undefined) {
             return res.status(400).json({
+                success: false,
                 message: 'Invalid User ID'
             });
         } else {
-            const token = jwt.sign(
-                { userName: userSignInQuery.id },
-                process.env.JWT_SECRET,
-                { expiresIn: process.env.JWT_EXPIRES_IN }
-            );
-
             // Important: Compare the provided password with the hashed password stored in the database
             const compareHashedPassword = await bcrypt.compare(userPaswordVal, userSignInQuery.password);
             if (compareHashedPassword === true) {
+                const token = jwt.sign(
+                    { userName: userSignInQuery.id },
+                    jwtSecret,
+                    { expiresIn: jwtExpiresIn }
+                );
                 return res.status(200).json({
+                    success: true,
                     message: 'Login Successfully',
                     user: {
                         id: userSignInQuery.id,
@@ -101,12 +108,14 @@ const signIn = async (req, res) => {
                 });
             } else {
                 return res.status(400).json({
+                    success: false,
                     message: 'Incorrect Password'
                 });
             }
         }
     } catch (error) {
         return res.status(500).json({
+            success: false,
             message: 'Server error. Please try again.',
             error: error.message
         });
